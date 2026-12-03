@@ -1,4 +1,4 @@
-max_cities_india <- 300
+max_cities_india <- 325
 max_cities_ncap <- 140
 
 ncap_grouping_labels <- c(
