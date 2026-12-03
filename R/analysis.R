@@ -1082,8 +1082,8 @@ analysis <- function(
         city_name = city,
         data = plot_data,
         value = "value",
-        year_range = 2025,
-        month_range = 1:6,
+        year_range = focus_year,
+        month_range = sort(unique(lubridate::month(plot_data$date))),
         layout_dims = layout_dims,
         file_name = file.path(get_dir("output"), paste0("pm25_calendar_", city, ".png"))
       )

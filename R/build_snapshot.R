@@ -1,6 +1,7 @@
 log_threshold(DEBUG)
 
-#' Build the snapshot of one month (YYYY-MM) or half-year (YYYY-Hn)
+#' Build the snapshot of one month (YYYY-MM) or half-year (YYYY-Hn).
+#' H2 focus period covers the full calendar year.
 #'
 #' @param focus_period defaults to last month
 #' @param output_dir the edition is written to <output_dir>/<focus_period>
@@ -60,12 +61,13 @@ build_snapshot <- function(
       gsub("^(\\d{4})-H(1|2)$", "\\1", .) %>%
       as.integer()
 
-    focus_period_start <- lubridate::ymd(
-      paste0(focus_year, "-", (focus_half_year - 1) * 6 + 1, "-01")
-    )
-    focus_period_end <- lubridate::ymd(
-      paste0(focus_year, "-", (focus_half_year) * 6, if (focus_half_year == 1) "-30" else "-31")
-    )
+    if (focus_half_year == 2) {
+      focus_period_start <- lubridate::ymd(paste0(focus_year, "-01-01"))
+      focus_period_end <- lubridate::ymd(paste0(focus_year, "-12-31"))
+    } else {
+      focus_period_start <- lubridate::ymd(paste0(focus_year, "-01-01"))
+      focus_period_end <- lubridate::ymd(paste0(focus_year, "-06-30"))
+    }
   } else {
     focus_period_start <- lubridate::ymd(paste0(focus_period, "-01"))
     focus_period_end <- lubridate::ceiling_date(focus_period_start, "month") - lubridate::days(1)
@@ -185,7 +187,13 @@ build_snapshot <- function(
     log_debug("Fetching station measurements of the previous period")
     previous_period_start <- seq(
       focus_period_start,
-      by = if (focus_period_mode == "half_year") "-6 months" else "-1 month",
+      by = if (focus_period_mode == "half_year" && focus_half_year == 2) {
+        "-12 months"
+      } else if (focus_period_mode == "half_year") {
+        "-6 months"
+      } else {
+        "-1 month"
+      },
       length.out = 2
     )[2]
     previous_period_end <- focus_period_start - lubridate::days(1)
