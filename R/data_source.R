@@ -207,18 +207,38 @@ station_rules <- validate::validator(
   all(level == "station")
 )
 
+download_data_csv <- function(url) {
+  tryCatch(
+    {
+      data <- readr::read_csv(url, show_col_types = FALSE)
+    },
+    error = function(e) {
+      message(glue("Error reading {url} with read_csv: {e$message}"))
+      h <- curl::new_handle()
+      curl::handle_setopt(h, connecttimeout = 120, timeout = 600)
+
+      tmp <- tempfile(fileext = ".csv")
+      curl::curl_download(url, tmp, handle = h)
+      data <- readr::read_csv(tmp, show_col_types = FALSE)
+    }
+  )
+
+  return(data)
+}
+
 cache_data_csv <- function(url, cache_file) {
   if (!file.exists(cache_file)) {
-    data <- readr::read_csv(url, show_col_types = FALSE)
+    data <- download_data_csv(url)
     write.csv(data, cache_file, row.names = FALSE)
   }
-  return(readr::read_csv(cache_file, show_col_types = FALSE))
+  return(download_data_csv(cache_file))
 }
+
 fetch_data_csv <- function(url, cache_file, use_cache = TRUE) {
   if (use_cache) {
     data <- cache_data_csv(url, cache_file)
   } else {
-    data <- readr::read_csv(url, show_col_types = FALSE)
+    data <- download_data_csv(url)
   }
 
   attr(data, "url") <- url
