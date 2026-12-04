@@ -2,9 +2,9 @@ library(testthat)
 library(mockery)
 
 test_that("cache_data_csv: caches data correctly when cache file does not exist", {
-  mock_read_csv <- mock(data.frame(a = 1:3), cycle = TRUE)
+  mock_download_data_csv <- mock(data.frame(a = 1:3), cycle = TRUE)
   mock_write_csv <- mock()
-  stub(cache_data_csv, "readr::read_csv", mock_read_csv)
+  stub(cache_data_csv, "download_data_csv", mock_download_data_csv)
   stub(cache_data_csv, "write.csv", mock_write_csv)
   stub(cache_data_csv, "file.exists", FALSE)
 
@@ -13,14 +13,14 @@ test_that("cache_data_csv: caches data correctly when cache file does not exist"
   data <- cache_data_csv(url, cache_file)
 
   expect_equal(data, data.frame(a = 1:3))
-  expect_called(mock_read_csv, 2)
+  expect_called(mock_download_data_csv, 2)
   expect_called(mock_write_csv, 1)
 })
 
 test_that("cache_data_csv: caches data correctly when cache file exists", {
-  mock_read_csv <- mock(data.frame(a = 1:3), cycle = TRUE)
+  mock_download_data_csv <- mock(data.frame(a = 1:3), cycle = TRUE)
   mock_write_csv <- mock()
-  stub(cache_data_csv, "readr::read_csv", mock_read_csv)
+  stub(cache_data_csv, "download_data_csv", mock_download_data_csv)
   stub(cache_data_csv, "write.csv", mock_write_csv)
   stub(cache_data_csv, "file.exists", TRUE)
 
@@ -29,7 +29,7 @@ test_that("cache_data_csv: caches data correctly when cache file exists", {
   data <- cache_data_csv(url, cache_file)
 
   expect_equal(data, data.frame(a = 1:3))
-  expect_called(mock_read_csv, 1)
+  expect_called(mock_download_data_csv, 1)
   expect_called(mock_write_csv, 0)
 })
 
@@ -48,8 +48,8 @@ test_that("fetch_data_csv: fetches data correctly with use_cache = TRUE", {
 })
 
 test_that("fetch_data_csv: fetches data correctly with use_cache = FALSE", {
-  mock_read_csv <- mock(data.frame(b = 4:6))
-  stub(fetch_data_csv, "readr::read_csv", mock_read_csv)
+  mock_download_data_csv <- mock(data.frame(b = 4:6))
+  stub(fetch_data_csv, "download_data_csv", mock_download_data_csv)
 
   url <- "http://example.com/data.csv"
   cache_file <- "cache/data.csv"
@@ -58,6 +58,17 @@ test_that("fetch_data_csv: fetches data correctly with use_cache = FALSE", {
   expect_equal(attr(data, "url"), url)
   attr(data, "url") <- NULL
   expect_equal(data, data.frame(b = 4:6))
+  expect_called(mock_download_data_csv, 1)
+})
+
+test_that("download_data_csv: downloads data correctly", {
+  mock_read_csv <- mock(data.frame(c = 7:9))
+  stub(download_data_csv, "readr::read_csv", mock_read_csv)
+
+  url <- "http://example.com/data.csv"
+  data <- download_data_csv(url)
+
+  expect_equal(data, data.frame(c = 7:9))
   expect_called(mock_read_csv, 1)
 })
 
