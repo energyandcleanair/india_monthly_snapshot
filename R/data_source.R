@@ -213,7 +213,7 @@ download_data_csv <- function(url) {
       data <- readr::read_csv(url, show_col_types = FALSE)
     },
     error = function(e) {
-      message(glue("Error reading {url} with read_csv: {e$message}"))
+      log_debug(glue("Error reading {url} with read_csv: {e$message}. Try using curl instead"))
       h <- curl::new_handle()
       curl::handle_setopt(h, connecttimeout = 120, timeout = 600)
 
